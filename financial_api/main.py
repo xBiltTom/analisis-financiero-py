@@ -14,6 +14,7 @@ import unicodedata
 
 from fastapi import FastAPI, HTTPException, Path as PathParam, Query, Request
 from fastapi.responses import JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
 import httpx
 from pydantic import BaseModel
 
@@ -222,6 +223,10 @@ def create_app(*, db_path: Path | None = None, smv_url: str | None = None) -> Fa
     async def demo_export(request: Request):
         """Exporta el caso de demostración a Excel."""
         return await asyncio.to_thread(_xlsx, request.app.state.demo)
+
+    frontend = Path(__file__).resolve().parents[1] / "frontend" / "dist"
+    if (frontend / "index.html").is_file():
+        app.mount("/", StaticFiles(directory=frontend, html=True), name="frontend")
 
     return app
 
