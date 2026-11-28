@@ -1207,7 +1207,7 @@ def main():
                         
                         descargador = DescargadorSMV(
                             download_dir=os.path.join(os.getcwd(), "descargas"),
-                            driver_path=None,  # ✨ Usar webdriver-manager automático
+                            driver_path=None,  # Selenium Manager
                             headless=not modo_visible  # ✨ Modo headless por defecto
                         )
                         

@@ -22,7 +22,6 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException, NoSuchElementException
-from webdriver_manager.chrome import ChromeDriverManager  # ✨ Gestión automática de ChromeDriver
 import time
 import os
 from typing import List, Dict, Callable, Optional
@@ -42,7 +41,7 @@ class DescargadorSMV:
         
         Args:
             download_dir: Ruta de la carpeta de descargas (default: ./descargas)
-            driver_path: Ruta del ChromeDriver (default: gestión automática con webdriver-manager)
+            driver_path: Ruta del ChromeDriver (default: gestión automática con Selenium Manager)
             headless: Si True, ejecuta sin mostrar ventana de Chrome (más rápido)
         """
         # Configurar carpeta de descargas
@@ -54,7 +53,7 @@ class DescargadorSMV:
         # Crear carpeta si no existe
         os.makedirs(self.download_dir, exist_ok=True)
         
-        # Configurar ruta del driver (None = usar webdriver-manager automático)
+        # Configurar ruta del driver (None = usar Selenium Manager)
         self.driver_path = driver_path
         self.headless = headless
         
@@ -92,17 +91,9 @@ class DescargadorSMV:
             options.add_argument("--headless=new")  # Nuevo modo headless de Chrome
             options.add_argument("--window-size=1920,1080")  # Tamaño de ventana virtual
         
-        # ✨ Usar webdriver-manager para gestión automática de ChromeDriver
-        if self.driver_path is None:
-            # Gestión automática - descarga la versión correcta automáticamente
-            service = Service(ChromeDriverManager().install())
-        else:
-            # Usar ruta manual si se especificó
-            service = Service(executable_path=self.driver_path)
-        
-        # Inicializar driver
+        service = Service(executable_path=self.driver_path) if self.driver_path else Service()
         driver = webdriver.Chrome(service=service, options=options)
-        
+
         if not self.headless:
             driver.maximize_window()
         
@@ -547,8 +538,7 @@ if __name__ == "__main__":
     
     # Configuración
     descargador = DescargadorSMV(
-        download_dir=os.path.join(os.getcwd(), "descargas"),
-        driver_path=os.path.join(os.getcwd(), "drivers", "chromedriver.exe")
+        download_dir=os.path.join(os.getcwd(), "descargas")
     )
     
     # Proceso completo
