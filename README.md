@@ -2,6 +2,23 @@
 
 Sistema integral que automatiza **completamente** el análisis financiero de empresas peruanas desde la descarga hasta el análisis con IA.
 
+## API FastAPI
+
+El flujo nuevo consulta los datos abiertos de la SMV por ejercicio y tipo de estado anual. Conserva una copia en SQLite y usa la columna comparativa del mismo reporte para el análisis horizontal y los ratios que promedian dos cierres.
+
+```bash
+python -m pip install -r requirements-api.txt
+python -m uvicorn financial_api.main:app
+```
+
+- `GET /api/demo` sirve el caso de Pacasmayo 2024 sin conexión con la SMV.
+- `GET /api/companies?year=2024&q=Pacasmayo` busca por razón social, RUC o código RPJ.
+- `GET /api/analyses/CD0005?year=2024` devuelve los estados, porcentajes, ratios y las partidas que los componen.
+- Añade `/export.xlsx` a las rutas de análisis y demo para descargar el resultado en Excel.
+- Las consultas nuevas devuelven `202` y `Retry-After` durante la sincronización. `503` indica que no se pudo consultar la SMV y aún no hay datos guardados. Swagger UI está disponible en `/docs`.
+
+`scope=individual` es el valor predeterminado. También se puede solicitar `scope=consolidado` cuando la empresa publica ese tipo de reporte. `SMV_DB_PATH` permite cambiar la ubicación de la copia local. El servicio usa un proceso para coordinar las consultas de fondo. Digitaliza únicamente ejercicios anuales desde 2010. Los ratios por código cubren el formato general y se muestran como no disponibles cuando faltan las cuentas requeridas.
+
 ## 🎯 ¿Qué hace el sistema?
 
 1. **Descarga automática** desde SMV (Superintendencia del Mercado de Valores)
