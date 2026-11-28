@@ -1,325 +1,51 @@
-# 📊 Sistema de Análisis Financiero Automatizado
+# Balance SMV
 
-Sistema integral que automatiza **completamente** el análisis financiero de empresas peruanas desde la descarga hasta el análisis con IA.
+Consulta y analiza los estados financieros anuales publicados por la Superintendencia del Mercado de Valores del Perú. Busca por razón social o RUC, elige el ejercicio y revisa las partidas, sus variaciones y los ratios con sus fórmulas. Puedes exportar el análisis completo a Excel.
 
-## API FastAPI
+La demostración abre el reporte anual individual de Cementos Pacasmayo 2024, con su comparativo de 2023, sin clave de API ni conexión externa.
 
-El flujo nuevo consulta los datos abiertos de la SMV por ejercicio y tipo de estado anual. Conserva una copia en SQLite y usa la columna comparativa del mismo reporte para el análisis horizontal y los ratios que promedian dos cierres.
+## Ejecutar en local
 
-```bash
-python -m pip install -r requirements-api.txt
-python -m uvicorn financial_api.main:app
-```
-
-- `GET /api/demo` sirve el caso de Pacasmayo 2024 sin conexión con la SMV.
-- `GET /api/companies?year=2024&q=Pacasmayo` busca por razón social, RUC o código RPJ.
-- `GET /api/analyses/CD0005?year=2024` devuelve los estados, porcentajes, ratios y las partidas que los componen.
-- Añade `/export.xlsx` a las rutas de análisis y demo para descargar el resultado en Excel.
-- Las consultas nuevas devuelven `202` y `Retry-After` durante la sincronización. `503` indica que no se pudo consultar la SMV y aún no hay datos guardados. Swagger UI está disponible en `/docs`.
-
-`scope=individual` es el valor predeterminado. También se puede solicitar `scope=consolidado` cuando la empresa publica ese tipo de reporte. `SMV_DB_PATH` permite cambiar la ubicación de la copia local. El servicio usa un proceso para coordinar las consultas de fondo. Digitaliza únicamente ejercicios anuales desde 2010. Los ratios por código cubren el formato general y se muestran como no disponibles cuando faltan las cuentas requeridas.
-
-## 🎯 ¿Qué hace el sistema?
-
-1. **Descarga automática** desde SMV (Superintendencia del Mercado de Valores)
-2. **Extrae datos** de estados financieros de forma inteligente
-3. **Analiza vertical y horizontalmente** la información
-4. **Calcula 10 ratios financieros** clave
-5. **Visualiza** con gráficos interactivos
-6. **Interpreta** con Inteligencia Artificial (Groq + GPT-4o-mini)
-7. **Exporta** resultados a Excel
-
-## ✨ Características Principales
-
-- **🤖 Descarga automática**: Búsqueda inteligente de empresas y descarga desde SMV
-- **📊 Análisis Vertical**: Estructura porcentual de estados financieros
-- **📈 Análisis Horizontal**: Evolución temporal y variaciones
-- **🔢 10 Ratios Financieros**: Liquidez, endeudamiento, rentabilidad y eficiencia
-- **📉 7 Gráficos Interactivos**: Visualización de tendencias con Plotly
-- **🤖 Análisis con IA**: Interpretación profesional en 3 fases especializadas
-- **💾 Exportación Excel**: Todos los análisis exportables
-- **⚡ Modo Headless**: 50% más rápido que navegación visible
-
-## Inicio rápido
-
-Con Python 3.12:
+Necesitas Python 3.12 y Node.js 20.19+ dentro de la rama 20, o 22.12+.
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate  # En Windows PowerShell: .venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m streamlit run analizador_financiero.py
+source .venv/bin/activate
+python -m pip install -r requirements-api.txt
+npm --prefix frontend ci
+npm --prefix frontend run build
+python -m uvicorn financial_api.main:app
 ```
 
-Selenium Manager prepara ChromeDriver al usar la descarga automática. Para activar el análisis con IA, copia `.env.example` a `.env` y configura la clave de Groq.
+Abre [http://127.0.0.1:8000](http://127.0.0.1:8000). La documentación interactiva de la API está en [`/docs`](http://127.0.0.1:8000/docs).
 
-Ejecuta el caso de referencia local con `python -m unittest discover -s tests`. Usa un reporte versionado de Cementos Pacasmayo y no requiere Chrome, SMV ni Groq.
+Para editar la interfaz con recarga automática, mantén FastAPI en el puerto 8000 y ejecuta `npm --prefix frontend run dev` en otra terminal. Vite envía las solicitudes `/api` a FastAPI.
 
-### 4. Usar el Sistema
+## Qué muestra cada análisis
 
-1. **Sidebar** → Expandir "📥 Configurar Descarga Automática"
-2. **Buscar empresa**: Escribe "SAN JUAN" (3+ caracteres)
-3. **Seleccionar** de lista desplegable
-4. **Configurar años**: 2024 → 2020
-5. **Click**: "🚀 Iniciar Descarga Automática"
-6. **Esperar** 1-2 minutos (descarga + análisis automático)
-7. **Explorar** resultados en 5 pestañas
+- **Vertical.** Los activos se expresan sobre activos totales, los pasivos sobre pasivos totales y el estado de resultados sobre ingresos ordinarios. Los flujos se expresan sobre el subtotal de su actividad cuando está disponible.
+- **Horizontal.** Cada ejercicio se compara con la columna comparativa publicada en el mismo reporte. Si se reexpresó una partida, el valor puede diferir del publicado originalmente para ese año. Una base cero no produce un porcentaje.
+- **Ratios.** El formato general de empresas tiene diez indicadores de liquidez, endeudamiento, rentabilidad y rotación. El detalle muestra los ejercicios y las partidas usados para cada fórmula. Un dato faltante o un divisor cero deja el indicador sin valor.
 
-## 📚 Documentación Completa
+La consulta en vivo cubre reportes anuales desde 2010 cuando la SMV los devuelve para la empresa y el tipo solicitados. Los formatos sectoriales se pueden consultar, con ratios disponibles cuando se reconozcan las cuentas requeridas.
 
-**Toda la documentación está organizada en la carpeta `Docs/`**
+## Cómo llegan los datos
 
-### 📖 Documentos Clave
+React y TypeScript presentan el análisis. FastAPI consulta los tres estados en el [servicio oficial de la SMV](https://mvnet.smv.gob.pe/ws_od_eeff/WebServiceInfoFinanciera.asmx), una vez por lote de ejercicio, tipo y estado, y los almacena por 24 horas en SQLite. Las lecturas siguen funcionando con la copia local durante una actualización. La empresa se identifica por su RPJ y cada partida por su código publicado.
 
-- **[Docs/INDICE.md](Docs/INDICE.md)** - 📋 Índice completo de documentación
-- **[Docs/RESUMEN_GENERAL.md](Docs/RESUMEN_GENERAL.md)** - ⭐ Flujo del programa y arquitectura
-- **[Docs/QUICK_START_DESCARGADOR.md](Docs/QUICK_START_DESCARGADOR.md)** - ⚡ Guía rápida (3 pasos)
+| Ruta | Uso |
+| --- | --- |
+| `GET /api/demo` | Análisis de Pacasmayo disponible localmente |
+| `GET /api/companies?year=2024&q=Pacasmayo` | Catálogo filtrado por empresa, RUC o RPJ |
+| `GET /api/analyses/CD0005?year=2024` | Estados, porcentajes, ratios y fuentes |
+| `GET /api/analyses/CD0005/export.xlsx?year=2024` | Exportación en Excel |
 
-### 📂 Categorías de Documentación
+El valor predeterminado de `scope` es `individual`. Usa `scope=consolidado` para buscar reportes consolidados. Una consulta nueva devuelve `202` con `Retry-After` mientras se obtiene el lote. Sin una copia local, una indisponibilidad de la SMV se comunica con `503`. `SMV_DB_PATH` permite cambiar la ubicación predeterminada, `.data/smv.sqlite3`. Ejecuta un proceso de FastAPI para coordinar la sincronización.
 
-```
-Docs/
-├── 🚀 Guías de Usuario (5 docs)
-├── 🛠️ Documentación Técnica (5 docs)
-├── 🔄 Mejoras y Optimizaciones (7 docs)
-├── 📋 Resúmenes (8 docs)
-└── 🔧 Solución de Problemas (3 docs)
+## Pruebas y versión anterior
 
-Total: 29 documentos organizados
-```
+Con los requisitos de la API instalados, ejecuta `python -m unittest discover -s tests -p test_api.py`. El caso de regresión comprueba el comparativo, la identidad de las cuentas, los ratios y el contenido del Excel.
 
-### 🎯 Por Dónde Empezar
+El flujo original de Streamlit se conserva como referencia. Se ejecuta con `requirements.txt` y `python -m streamlit run analizador_financiero.py`. Sus guías históricas están en [Docs](Docs/INDICE.md).
 
-1. **[Docs/INDICE.md](Docs/INDICE.md)** - Ver índice completo
-2. **[Docs/RESUMEN_GENERAL.md](Docs/RESUMEN_GENERAL.md)** - Entender el sistema
-3. **[Docs/QUICK_START_DESCARGADOR.md](Docs/QUICK_START_DESCARGADOR.md)** - Empezar a usar
-
-## 💻 Requisitos
-
-### Software
-- **Python 3.12+**
-- **Google Chrome** (para descarga automática)
-- **Conexión a internet** (para SMV y API Groq)
-
-### Dependencias Python
-Ver archivo `requirements.txt`:
-- streamlit 1.50.0
-- selenium 4.x
-- pandas
-- openpyxl
-- beautifulsoup4
-- plotly
-- groq
-
-## 🏗️ Arquitectura
-
-### 10 Módulos Python (~7,500 líneas)
-
-```
-analizador_financiero.py          (3,056) - UI principal Streamlit
-descargador_smv.py                (  600) - Descarga automática SMV
-extractor_estados_mejorado.py     (  800) - Parser de datos
-analisis_vertical_mejorado.py     (  400) - Análisis vertical POST-2010
-analisis_horizontal_mejorado.py   (  350) - Análisis horizontal POST-2010
-analisis_vertical_consolidado.py  (  450) - Consolidación vertical
-analisis_horizontal_consolidado.py(  400) - Consolidación horizontal
-ratios_financieros.py             (  721) - 10 ratios + 7 gráficos
-analisis_vertical_horizontal.py   (  500) - Legacy PRE-2010
-limpiar_archivos.py               (  200) - Mantenimiento
-```
-
-## 📊 Funcionalidades
-
-### 1. Descarga Automática desde SMV
-- Búsqueda inteligente de empresas (3 niveles: exacta, parcial, palabras clave)
-- Descarga por rango de años
-- Modo headless (50% más rápido)
-- Carga automática post-descarga
-
-### 2. Análisis Vertical
-- Estructura porcentual de estados financieros
-- Balance: Base = Total Activos (100%)
-- Resultados: Base = Ingresos Ordinarios (100%)
-- Vista consolidada multi-período
-
-### 3. Análisis Horizontal
-- Variaciones año a año (% y monto)
-- Identificación de tendencias
-- Gráficos de evolución temporal
-- Vista consolidada de todas las variaciones
-
-### 4. Ratios Financieros (10 ratios)
-
-**Liquidez:**
-- Liquidez Corriente
-- Prueba Ácida
-
-**Endeudamiento:**
-- Razón Deuda Total
-- Deuda/Patrimonio
-
-**Rentabilidad:**
-- Margen Neto
-- ROA (Return on Assets)
-- ROE (Return on Equity)
-
-**Eficiencia:**
-- Rotación Activos Totales
-- Rotación Cuentas por Cobrar
-- Rotación Inventarios
-
-### 5. Análisis con IA (3 Fases)
-- **Fase 1**: Liquidez y Endeudamiento (15-18 líneas)
-- **Fase 2**: Rentabilidad y Eficiencia (18-20 líneas)
-- **Fase 3**: Conclusión y Recomendaciones (15-18 líneas)
-- **Total**: 48-56 líneas de análisis profesional
-
-### 6. Visualizaciones
-- 7 gráficos interactivos (Plotly)
-- Exportación a Excel de todos los análisis
-- Interface intuitiva con Streamlit
-
-## 📈 Métricas de Rendimiento
-
-```
-Descarga 5 años (headless):    1-1.5 min
-Extracción + Análisis:         2-3 seg
-Análisis con IA (3 fases):     10-15 seg
-────────────────────────────────────────
-TOTAL (end-to-end):            2-3 min
-
-vs Proceso Manual:             3.5 horas
-Ahorro de tiempo:              93%
-```
-
-## 🛠️ Solución de Problemas
-
-### Error: ChromeDriver
-Ver: **[Docs/INSTRUCCIONES_CHROMEDRIVER.md](Docs/INSTRUCCIONES_CHROMEDRIVER.md)**
-
-### Otros Problemas
-Ver: **[Docs/SOLUCION_VISUAL_V2.md](Docs/SOLUCION_VISUAL_V2.md)**
-
-## 🎓 Casos de Uso
-
-- 📊 **Analistas financieros**: Análisis rápido de múltiples empresas
-- 💼 **Inversionistas**: Evaluación de oportunidades de inversión
-- 🎓 **Estudiantes**: Aprendizaje de análisis financiero
-- 🏢 **Consultoras**: Reportes profesionales automatizados
-- 📈 **Traders**: Análisis fundamental para decisiones
-
-## 🔐 Seguridad
-
-### Configuración de API Key
-
-La API key de Groq y los parámetros del modelo se configuran mediante un archivo `.env` (ignorado por Git):
-
-**Primera vez:**
-```bash
-# 1. Copiar plantilla de variables de entorno
-cp .env.example .env
-
-# 2. Editar .env y agregar tu API key
-# GROQ_API_KEY=gsk_tu_api_key_aqui
-
-# 3. Obtener API key: https://console.groq.com/
-```
-
-**Importante:**
-- ⚠️ `.env` está en `.gitignore` y NO se sube a Git
-- ✅ Cada usuario debe configurar su propia API key
-- ✅ Plantilla de referencia versionada: `.env.example`
-
-## 📞 Soporte
-
-1. **Revisar documentación**: [Docs/INDICE.md](Docs/INDICE.md)
-2. **Guía de inicio**: [Docs/QUICK_START_DESCARGADOR.md](Docs/QUICK_START_DESCARGADOR.md)
-3. **Arquitectura completa**: [Docs/RESUMEN_GENERAL.md](Docs/RESUMEN_GENERAL.md)
-
-## 📜 Licencia
-
-Este proyecto es de uso educativo y profesional.
-
-## 🎉 Versión
-
-**Versión 4.0** - Sistema completamente automatizado
-- Descarga automática SMV
-- Análisis completo (vertical, horizontal, ratios)
-- Interpretación con IA (3 fases)
-- Exportación Excel
-- 81% menos archivos (limpieza completada)
-
----
-
-**Última actualización:** 3 de octubre de 2025
-
-**Toda la documentación está en:** [Docs/](Docs/)
-
-**Empezar aquí:** [Docs/INDICE.md](Docs/INDICE.md) o [Docs/RESUMEN_GENERAL.md](Docs/RESUMEN_GENERAL.md)
-
-```
-AnalisisFinancieroV4/
-├── analizador_financiero.py    # Programa principal
-├── temp/                       # Carpeta temporal (se crea automáticamente)
-├── ejemplos/                   # Archivos de ejemplo
-├── venv/                       # Entorno virtual
-└── README.md                   # Esta documentación
-```
-
-## Funcionalidades del Programa
-
-### 1. Carga de Archivos
-- Soporte para múltiples archivos XLS/XLSX
-- Validación automática de formato
-
-### 2. Procesamiento
-- Conversión XLS → HTML
-- Extracción de metadatos (empresa, año, tipo de reporte)
-- Identificación de tablas de estados financieros
-- Extracción de datos por categorías
-
-### 3. Análisis
-- Organización por categorías financieras
-- Detección automática de años disponibles
-- Clasificación de estados financieros
-
-### 4. Resultados
-- Vista de resumen general
-- Análisis por categorías
-- Comparativo entre períodos
-- Datos detallados
-- Exportación a CSV
-
-## Notas Técnicas
-
-- Los archivos se procesan en una carpeta temporal `temp/`
-- La conversión a HTML facilita la extracción de datos estructurados
-- El sistema es tolerante a diferentes formatos de estados financieros
-- Utiliza Beautiful Soup para parsing HTML
-- Pandas para manejo de datos tabulares
-
-## Troubleshooting
-
-### Error al cargar archivo
-- Verificar que el archivo sea XLS o XLSX válido
-- Asegurarse de que el archivo no esté corrupto
-
-### No se extraen datos
-- Verificar que el archivo contenga estados financieros
-- El sistema busca términos específicos del diccionario de palabras clave
-
-### Problemas de codificación
-- Los archivos se procesan con codificación UTF-8
-- Algunos archivos pueden requerir conversión de codificación
-
-## Contribuciones
-
-Para mejorar el diccionario de palabras clave o agregar funcionalidades:
-
-1. Modificar el método `cargar_diccionario_palabras_clave()`
-2. Agregar nuevas categorías de análisis
-3. Mejorar los métodos de extracción de datos
-
-## Licencia
-
-Proyecto de uso académico y profesional para análisis financiero automatizado.
+Fuente de datos: [Portal de Datos Abiertos de la SMV](https://mvnet.smv.gob.pe/SMV.OpenData.Web/Views/Datasets/Informacion_Financiera.aspx), bajo [ODbL](https://opendatacommons.org/licenses/odbl/). Balance SMV es un proyecto independiente.
