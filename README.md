@@ -1,6 +1,6 @@
 # Balance SMV
 
-Consulta y analiza los estados financieros anuales publicados por la Superintendencia del Mercado de Valores del Perú. Busca por razón social o RUC, elige el ejercicio y revisa las partidas, sus variaciones y los ratios con sus fórmulas. Puedes exportar el análisis completo a Excel.
+Consulta y analiza los estados financieros anuales publicados por la Superintendencia del Mercado de Valores del Perú. Busca por razón social o RUC, elige el ejercicio y revisa las partidas, sus variaciones y los ratios con sus fórmulas. Puedes exportar el análisis de un ejercicio a Excel y el historial en CSV.
 
 La demostración abre el reporte anual individual de Cementos Pacasmayo 2024, con su comparativo de 2023, sin clave de API ni conexión externa.
 
@@ -28,6 +28,8 @@ Para editar la interfaz con recarga automática, mantén FastAPI en el puerto 80
 - **Ratios.** El formato general de empresas tiene diez indicadores de liquidez, endeudamiento, rentabilidad y rotación. El detalle muestra los ejercicios y las partidas usados para cada fórmula. Un dato faltante o un divisor cero deja el indicador sin valor.
 
 La consulta en vivo cubre reportes anuales desde 2010 cuando la SMV los devuelve para la empresa y el tipo solicitados. Los formatos sectoriales se pueden consultar, con ratios disponibles cuando se reconozcan las cuentas requeridas.
+
+La vista **Historial** permite revisar hasta cinco ejercicios del mismo tipo de reporte en una tabla de importes, análisis vertical o variación interanual. La tabla mantiene separados los estados en otra moneda o escala y señala los ejercicios que no se pudieron consultar.
 
 ## Cómo llegan los datos
 

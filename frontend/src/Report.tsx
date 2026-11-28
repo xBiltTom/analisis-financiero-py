@@ -3,8 +3,9 @@ import { useState } from 'react'
 import { api, fold } from './api'
 import type { AccountRow, Analysis, Ratio, Statement, StatementKind } from './api'
 import { amount, currencyName, displayDate, titles } from './format'
+import { History } from './History'
 
-type View = 'resumen' | StatementKind | 'ratios'
+type View = 'resumen' | StatementKind | 'ratios' | 'historial'
 
 const metrics = [
   { statement: 'balance', code: '1D020T', name: 'Total de activos', account: 'total de activos' },
@@ -159,11 +160,17 @@ function RatioList({ ratios }: { ratios: Ratio[] }) {
 
 export function Report({ analysis }: { analysis: Analysis }) {
   const [view, setView] = useState<View>('resumen')
+  const [historyOpened, setHistoryOpened] = useState(false)
+  function show(nextView: View) {
+    if (nextView === 'historial') setHistoryOpened(true)
+    setView(nextView)
+  }
   const tabs: { id: View; text: string }[] = [
     { id: 'resumen', text: 'Resumen' },
     ...analysis.statements.map(statement => ({ id: statement.kind, text: titles[statement.kind] })),
     { id: 'ratios', text: 'Ratios financieros' },
   ]
+  if (!analysis.demo && analysis.year > 2010) tabs.push({ id: 'historial', text: 'Historial' })
   const statement = analysis.statements.find(entry => entry.kind === view)
   return <>
     <section className="report-hero" aria-labelledby="company-title">
@@ -178,12 +185,13 @@ export function Report({ analysis }: { analysis: Analysis }) {
       </div>
     </section>
     <nav className="report-nav" aria-label="Vistas del análisis">
-      {tabs.map(tab => <button type="button" key={tab.id} aria-pressed={view === tab.id} onClick={() => setView(tab.id)}>{tab.text}</button>)}
+      {tabs.map(tab => <button type="button" key={tab.id} aria-pressed={view === tab.id} onClick={() => show(tab.id)}>{tab.text}</button>)}
     </nav>
     {analysis.warnings.length > 0 && <ul className="report-warnings">{analysis.warnings.map(warning => <li key={warning}>{warning}</li>)}</ul>}
-    {view === 'resumen' && <Overview analysis={analysis} show={setView} />}
+    {view === 'resumen' && <Overview analysis={analysis} show={show} />}
     {statement && <StatementTable statement={statement} analysis={analysis} key={statement.kind} />}
     {view === 'ratios' && <RatioList ratios={analysis.ratios} />}
+    {historyOpened && <div hidden={view !== 'historial'}><History current={analysis} /></div>}
     <div className="sources">
       <div><Database size={16} aria-hidden="true" /><strong>Datos abiertos de la SMV</strong></div>
       <ul>{analysis.statements.map(source => <li key={source.kind}>

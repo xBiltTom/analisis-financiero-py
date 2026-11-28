@@ -86,6 +86,12 @@ function delay(ms: number, signal: AbortSignal): Promise<void> {
   })
 }
 
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message)
+  }
+}
+
 export async function request<T>(path: string, signal: AbortSignal, onSync: () => void): Promise<T> {
   const deadline = Date.now() + 90_000
   const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(90_000)])
@@ -100,8 +106,10 @@ export async function request<T>(path: string, signal: AbortSignal, onSync: () =
       }
       if (!response.ok) {
         const data = await response.json().catch(() => null)
-        throw new Error(typeof data?.detail === 'string'
-          ? data.detail : 'La aplicación no pudo completar la consulta.')
+        throw new ApiError(
+          typeof data?.detail === 'string' ? data.detail : 'La aplicación no pudo completar la consulta.',
+          response.status,
+        )
       }
       return await response.json() as T
     }
