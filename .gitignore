@@ -1,82 +1,36 @@
-# Pythonecho "__pycache__/
-
-__pycache__/*.pyc
-
-*.py[cod]*.pyo
-
-*$py.class*.pyd
-
-*.so.Python
-
-.Python*.so
-
-build/.pytest_cache/
-
-develop-eggs/.coverage
-
-dist/htmlcov/
-
-downloads/*.egg-info/
-
-eggs/dist/
-
-.eggs/build/
-
-lib/*.xlsx
-
-lib64/*.xls
-
-parts/*.csv
-
-sdist/.env
-
-var/.venv
-
-wheels/venv/
-
-*.egg-info/*.log" > .gitignore
-.installed.cfg
-*.egg
-
-# Virtual Environment
+# Entornos y artefactos de Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
 venv/
 env/
 ENV/
-.venv
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# Jupyter Notebook
-.ipynb_checkpoints
-
-# Testing
+build/
+dist/
 .pytest_cache/
 .coverage
 htmlcov/
-*.cover
 
-# Archivos de datos
-*.xlsx
-*.xls
-*.csv
+# Datos de ejecución y exportaciones
 temp/
 descargas/
+drivers/
 archivos_eliminados_backup/
-
-# Archivos temporales
+.data/
+*.xls
+*.xlsx
+*.csv
 *.log
 *.bak
 *.tmp
 
-# ⚠️ CONFIGURACIÓN SENSIBLE - NO SUBIR A GIT
-config_api.py
+# Configuración local
 .env
-
-# Sistema
+.env.*
+!.env.example
+config_api.py
+.vscode/
+.idea/
 .DS_Store
 Thumbs.db

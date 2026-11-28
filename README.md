@@ -23,33 +23,20 @@ Sistema integral que automatiza **completamente** el análisis financiero de emp
 - **💾 Exportación Excel**: Todos los análisis exportables
 - **⚡ Modo Headless**: 50% más rápido que navegación visible
 
-## 🚀 Inicio Rápido (3 Pasos)
+## Inicio rápido
 
-### 1. Configurar Variables de Entorno (.env)
-
-```bash
-# Copiar plantilla de configuración
-cp .env.example .env
-
-# Editar .env y agregar tu API key de Groq
-# Obtén tu API key en: https://console.groq.com/
-```
-
-### 2. Instalar Dependencias
+Con Python 3.12:
 
 ```bash
-# Activar entorno virtual
-venv\Scripts\Activate
-
-# Instalar requerimientos
-pip install -r requirements.txt
+python -m venv .venv
+source .venv/bin/activate  # En Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m streamlit run analizador_financiero.py
 ```
 
-### 3. Ejecutar Aplicación
+Selenium Manager prepara ChromeDriver al usar la descarga automática. Para activar el análisis con IA, copia `.env.example` a `.env` y configura la clave de Groq.
 
-```bash
-streamlit run analizador_financiero.py
-```
+Ejecuta el caso de referencia local con `python -m unittest discover -s tests`. Usa un reporte versionado de Cementos Pacasmayo y no requiere Chrome, SMV ni Groq.
 
 ### 4. Usar el Sistema
 
@@ -101,7 +88,6 @@ Total: 29 documentos organizados
 Ver archivo `requirements.txt`:
 - streamlit 1.50.0
 - selenium 4.x
-- webdriver-manager
 - pandas
 - openpyxl
 - beautifulsoup4
