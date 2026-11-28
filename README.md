@@ -11,7 +11,7 @@ Necesitas Python 3.12 y Node.js 20.19+ dentro de la rama 20, o 22.12+.
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements-api.txt
+python -m pip install -r requirements.txt
 npm --prefix frontend ci
 npm --prefix frontend run build
 python -m uvicorn financial_api.main:app
@@ -44,10 +44,10 @@ React y TypeScript presentan el análisis. FastAPI consulta los tres estados en 
 
 El valor predeterminado de `scope` es `individual`. Usa `scope=consolidado` para buscar reportes consolidados. Una consulta nueva devuelve `202` con `Retry-After` mientras se obtiene el lote. Sin una copia local, una indisponibilidad de la SMV se comunica con `503`. `SMV_DB_PATH` permite cambiar la ubicación predeterminada, `.data/smv.sqlite3`. Ejecuta un proceso de FastAPI para coordinar la sincronización.
 
-## Pruebas y versión anterior
+## Pruebas
 
-Con los requisitos de la API instalados, ejecuta `python -m unittest discover -s tests -p test_api.py`. El caso de regresión comprueba el comparativo, la identidad de las cuentas, los ratios y el contenido del Excel.
+Ejecuta `python -m unittest discover -s tests`. El caso de regresión comprueba el comparativo, la identidad de las cuentas, los ratios y el contenido del Excel.
 
-El flujo original de Streamlit se conserva como referencia. Se ejecuta con `requirements.txt` y `python -m streamlit run analizador_financiero.py`. Sus guías históricas están en [Docs](Docs/INDICE.md).
+El código, los reportes originales y las guías de Streamlit están en [legacy/](legacy/README.md).
 
 Fuente de datos: [Portal de Datos Abiertos de la SMV](https://mvnet.smv.gob.pe/SMV.OpenData.Web/Views/Datasets/Informacion_Financiera.aspx), bajo [ODbL](https://opendatacommons.org/licenses/odbl/). Balance SMV es un proyecto independiente.
